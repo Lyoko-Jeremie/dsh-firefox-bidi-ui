@@ -1,0 +1,3 @@
+- insert:
+    - id: firefox-bidi-ui
+      name: '@local/firefox-bidi-ui'

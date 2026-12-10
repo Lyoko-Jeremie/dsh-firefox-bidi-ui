@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Firefox BiDi session button",
+    "description": "Shows whether a Firefox BiDi session is open and lets you disconnect it."
+  }
+}

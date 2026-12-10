@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Firefox BiDi 会话按钮",
+    "description": "显示当前是否已连接 Firefox BiDi 会话，可点击手动断开。"
+  }
+}
