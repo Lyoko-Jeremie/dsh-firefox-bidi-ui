@@ -5,9 +5,9 @@
  * - GET  /plugin/firefox-bidi/status     reads `firefox_bidi_status`
  * - POST /plugin/firefox-bidi/disconnect calls `firefox_bidi_close_session`
  *
- * Both ask `ctx.connection.requestRejection` first: its Host/Origin fence and
- * browser authentication run before any MCP tool is reached, so a cross-site
- * page cannot read the status or end the user's session.
+ * Both register as authenticated exact routes: WebServer's default `required`
+ * admission (Connection + Token) runs before any MCP tool is reached, so a
+ * cross-site page cannot read the status or end the user's session.
  */
 
 const STATUS_PATH = '/plugin/firefox-bidi/status'
@@ -20,7 +20,7 @@ const TOOL_TIMEOUT_MS = 10_000
 export const name = 'firefox-bidi-ui'
 
 /** The route carrier, the trust fence, and the tool dispatcher. */
-export const inject = ['webServer', 'connection', 'tools']
+export const inject = ['webServer', 'tools']
 
 /**
  * Write one JSON body and close the response.
@@ -72,29 +72,10 @@ async function callTool(ctx, toolName) {
  * @returns {void}
  */
 export function apply(ctx) {
-  /**
-   * Apply the composition's trust fence.
-   * @param {import('node:http').IncomingMessage} req - incoming request.
-   * @param {import('node:http').ServerResponse} res - response to reject.
-   * @returns {boolean} whether the request was rejected.
-   */
-  const rejected = (req, res) => {
-    const rejection = ctx.connection.requestRejection(req)
-    if (rejection === undefined) {
-      return false
-    }
-    res.statusCode = rejection
-    res.end()
-    return true
-  }
-
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: STATUS_PATH,
     handler: async (req, res) => {
-      if (rejected(req, res)) {
-        return
-      }
       if (req.method !== 'GET') {
         sendJson(res, 405, { ok: false, error: 'method not allowed' })
         return
@@ -115,9 +96,6 @@ export function apply(ctx) {
     kind: 'exact',
     path: DISCONNECT_PATH,
     handler: async (req, res) => {
-      if (rejected(req, res)) {
-        return
-      }
       if (req.method !== 'POST') {
         sendJson(res, 405, { ok: false, error: 'method not allowed' })
         return
